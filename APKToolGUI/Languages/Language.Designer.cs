@@ -1069,6 +1069,15 @@ namespace APKToolGUI.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Some paths are longer than {0} characters, which Java can&apos;t handle. Working in the temp directory instead.
+        /// </summary>
+        internal static string PathTooLongUseTempDir {
+            get {
+                return ResourceManager.GetString("PathTooLongUseTempDir", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Please wait....
         /// </summary>
         internal static string PleaseWait {
@@ -1218,6 +1227,15 @@ namespace APKToolGUI.Languages {
         internal static string TempDirectory {
             get {
                 return ResourceManager.GetString("TempDirectory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some paths may still be too long in the temp directory &quot;{0}&quot;. If this fails, set a shorter temp directory in Settings.
+        /// </summary>
+        internal static string TempDirTooLong {
+            get {
+                return ResourceManager.GetString("TempDirTooLong", resourceCulture);
             }
         }
         

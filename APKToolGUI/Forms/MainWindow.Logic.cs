@@ -418,6 +418,21 @@ namespace APKToolGUI.Forms
 
         #region Operations
 
+        /// <summary>
+        /// Whether a job runs in the temp directory and copies the result to its real location:
+        /// always with UTF-8 filename support, otherwise when <paramref name="isTooLongForJava"/>
+        /// reports a path java.exe can't use (see <see cref="LongPathUtils"/>).
+        /// </summary>
+        private bool UseTempDir(Func<bool> isTooLongForJava)
+        {
+            if (Settings.Default.Utf8FilenameSupport)
+                return true;
+            if (!isTooLongForJava())
+                return false;
+            ToLog(ApktoolEventType.Warning, String.Format(Lang.PathTooLongUseTempDir, LongPathUtils.MaxJavaPathLength));
+            return true;
+        }
+
         internal async Task<int> ClearFramework()
         {
             int code = 0;
@@ -559,7 +574,16 @@ namespace APKToolGUI.Forms
                         else ToLog(ApktoolEventType.Error, Lang.ErrorClearingFw);
                     }
 
-                    if (Settings.Default.Utf8FilenameSupport)
+                    int decodedLength = 0;
+                    bool useTempDir = UseTempDir(() =>
+                    {
+                        decodedLength = LongPathUtils.EstimateDecodedLength(inputApk);
+                        return LongPathUtils.IsFileTooLongForJava(inputApk) || LongPathUtils.IsOutputTooLongForJava(outputDir, decodedLength);
+                    });
+                    if (useTempDir && LongPathUtils.IsOutputTooLongForJava(outputTempDir, decodedLength))
+                        ToLog(ApktoolEventType.Warning, String.Format(Lang.TempDirTooLong, Program.TEMP_PATH));
+
+                    if (useTempDir)
                     {
                         DirectoryUtils.Delete(outputTempDir);
                         ToLog(ApktoolEventType.None, String.Format(Lang.CopyFileToTemp, inputApk, tempApk));
@@ -572,7 +596,7 @@ namespace APKToolGUI.Forms
 
                     if (code == 0)
                     {
-                        if (Settings.Default.Utf8FilenameSupport)
+                        if (useTempDir)
                         {
                             ToLog(ApktoolEventType.None, String.Format(Lang.MoveTempApkFileToOutput, outputTempDir, outputDir));
                             DirectoryUtils.Delete(outputDir);
@@ -622,7 +646,11 @@ namespace APKToolGUI.Forms
                     string outputTempApk = tempDecApkFolder + ".apk";
                     bool isDecompiledUsingApkEditor = File.Exists(Path.Combine(inputFolder, "path-map.json"));
 
-                    if (Settings.Default.Utf8FilenameSupport)
+                    bool useTempDir = UseTempDir(() =>
+                        LongPathUtils.IsFileTooLongForJava(outputFile)
+                        || LongPathUtils.IsDirectoryTooLongForJava(inputFolder, LongPathUtils.BuildDirLength));
+
+                    if (useTempDir)
                     {
                         ToLog(ApktoolEventType.None, String.Format(Lang.CopyFolderToTemp, inputFolder, tempDecApkFolder));
                         DirectoryUtils.Delete(tempDecApkFolder);
@@ -648,7 +676,7 @@ namespace APKToolGUI.Forms
                                 if (File.Exists(Path.Combine(inputFolder, "original", "stamp-cert-sha256")))
                                     ZipUtils.UpdateFile(outputFile, Path.Combine(inputFolder, "original", "stamp-cert-sha256"));
                                 ToLog(ApktoolEventType.Infomation, String.Format(Lang.CopyFileTo, outputFile, unsignedApkPath));
-                                File.Copy(outputFile, unsignedApkPath, true);
+                                FileUtils.Copy(outputFile, unsignedApkPath, true);
                             }
                             else ToLog(ApktoolEventType.Warning, Lang.MetainfNotExist);
                         }
@@ -690,7 +718,7 @@ namespace APKToolGUI.Forms
                             else ToLog(ApktoolEventType.Error, Lang.ErrorSigning);
                         }
 
-                        if (Settings.Default.Utf8FilenameSupport)
+                        if (useTempDir)
                         {
                             ToLog(ApktoolEventType.None, String.Format(Lang.MoveTempApkToOutput, outputTempApk, outputCompiledApkFile));
                             FileUtils.Move(outputTempApk, outputCompiledApkFile, true);
@@ -717,9 +745,27 @@ namespace APKToolGUI.Forms
                     if (Settings.Default.Baksmali_UseOutputDir && !IgnoreOutputDirContextMenu)
                         outputDir = Path.Combine(Settings.Default.Baksmali_OutputDir, Path.GetFileNameWithoutExtension(inputFile));
 
-                    code = baksmali.Disassemble(inputFile, outputDir);
+                    string tempDex = Path.Combine(Program.TEMP_PATH, "baksmali.dex");
+                    string tempOutputDir = Path.Combine(Program.TEMP_PATH, "baksmali");
+                    bool useTempDir = UseTempDir(() =>
+                        LongPathUtils.IsFileTooLongForJava(inputFile)
+                        || LongPathUtils.IsOutputTooLongForJava(outputDir, LongPathUtils.EstimateBaksmaliLength(inputFile)));
+
+                    if (useTempDir)
+                    {
+                        ToLog(ApktoolEventType.None, String.Format(Lang.CopyFileToTemp, inputFile, tempDex));
+                        DirectoryUtils.Delete(tempOutputDir);
+                        FileUtils.Copy(inputFile, tempDex, true);
+                    }
+
+                    code = useTempDir ? baksmali.Disassemble(tempDex, tempOutputDir) : baksmali.Disassemble(inputFile, outputDir);
                     if (code == 0)
                     {
+                        if (useTempDir)
+                        {
+                            ToLog(ApktoolEventType.None, String.Format(Lang.MoveTempApkFileToOutput, tempOutputDir, outputDir));
+                            DirectoryUtils.Copy(tempOutputDir, outputDir);
+                        }
                         BeginInvokeOnUIThread(() => smaliBrowseInputDirTxtBox.Text = outputDir);
                         Done(String.Format(Lang.DecompilingSuccessfullyCompleted, outputDir));
                     }
@@ -743,8 +789,29 @@ namespace APKToolGUI.Forms
                     if (Settings.Default.Smali_UseOutputDir && !IgnoreOutputDirContextMenu)
                         outputDir = String.Format("{0}.dex", Path.Combine(Settings.Default.Smali_OutputDir, Path.GetFileNameWithoutExtension(inputDir)));
 
-                    code = smali.Assemble(inputDir, outputDir);
-                    if (code == 0) Done(String.Format(Lang.CompilingSuccessfullyCompleted, outputDir));
+                    string tempInputDir = Path.Combine(Program.TEMP_PATH, "smali");
+                    string tempDex = Path.Combine(Program.TEMP_PATH, "smali.dex");
+                    bool useTempDir = UseTempDir(() =>
+                        LongPathUtils.IsFileTooLongForJava(outputDir)
+                        || LongPathUtils.IsDirectoryTooLongForJava(inputDir));
+
+                    if (useTempDir)
+                    {
+                        ToLog(ApktoolEventType.None, String.Format(Lang.CopyFolderToTemp, inputDir, tempInputDir));
+                        DirectoryUtils.Delete(tempInputDir);
+                        DirectoryUtils.Copy(inputDir, tempInputDir);
+                    }
+
+                    code = useTempDir ? smali.Assemble(tempInputDir, tempDex) : smali.Assemble(inputDir, outputDir);
+                    if (code == 0)
+                    {
+                        if (useTempDir)
+                        {
+                            ToLog(ApktoolEventType.None, String.Format(Lang.MoveTempApkToOutput, tempDex, outputDir));
+                            FileUtils.Move(tempDex, outputDir, true);
+                        }
+                        Done(String.Format(Lang.CompilingSuccessfullyCompleted, outputDir));
+                    }
                     else Error(Lang.ErrorCompiling);
                 });
             }
@@ -771,7 +838,11 @@ namespace APKToolGUI.Forms
                     string tempApk = Path.Combine(Program.TEMP_PATH, "tempapk.apk");
                     string outputApkFile = outputDir;
 
-                    if (Settings.Default.Utf8FilenameSupport)
+                    // zipalign.exe handles long paths, apksigner (Java) doesn't
+                    bool useTempDir = UseTempDir(() =>
+                        Settings.Default.Zipalign_SignAfterZipAlign && LongPathUtils.IsFileTooLongForJava(inputFile, outputDir));
+
+                    if (useTempDir)
                     {
                         ToLog(ApktoolEventType.None, String.Format(Lang.CopyFileToTemp, inputFile, tempApk));
                         FileUtils.Copy(inputFile, tempApk, true);
@@ -797,7 +868,7 @@ namespace APKToolGUI.Forms
                             else ToLog(ApktoolEventType.Error, Lang.ErrorSigning);
                         }
                         ToLog(ApktoolEventType.None, String.Format(Lang.ZipalignFileSavedTo, outputDir));
-                        if (Settings.Default.Utf8FilenameSupport)
+                        if (useTempDir)
                         {
                             ToLog(ApktoolEventType.None, String.Format(Lang.MoveTempApkToOutput, tempApk, outputApkFile));
                             FileUtils.Move(tempApk, outputApkFile, true);
@@ -831,7 +902,9 @@ namespace APKToolGUI.Forms
             {
                 await Task.Run(() =>
                 {
-                    if (Settings.Default.Utf8FilenameSupport)
+                    bool useTempDir = UseTempDir(() => LongPathUtils.IsFileTooLongForJava(input, outputFile));
+
+                    if (useTempDir)
                     {
                         ToLog(ApktoolEventType.None, String.Format(Lang.CopyFileToTemp, input, tempApk));
                         FileUtils.Copy(input, tempApk, true);
@@ -858,7 +931,7 @@ namespace APKToolGUI.Forms
                             ToLog(ApktoolEventType.None, String.Format(Lang.DeleteFile, outputFile + ".idsig"));
                             FileUtils.Delete(outputFile + ".idsig");
                         }
-                        if (Settings.Default.Utf8FilenameSupport)
+                        if (useTempDir)
                         {
                             ToLog(ApktoolEventType.None, String.Format(Lang.MoveTempApkToOutput, tempApk, outputApkFile));
                             FileUtils.Move(tempApk, outputApkFile, true);

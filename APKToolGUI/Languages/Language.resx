@@ -459,6 +459,12 @@
   <data name="TempDirectory" xml:space="preserve">
     <value>Temp directory: "{0}"</value>
   </data>
+  <data name="PathTooLongUseTempDir" xml:space="preserve">
+    <value>Some paths are longer than {0} characters, which Java can't handle. Working in the temp directory instead</value>
+  </data>
+  <data name="TempDirTooLong" xml:space="preserve">
+    <value>Some paths may still be too long in the temp directory "{0}". If this fails, set a shorter temp directory in Settings</value>
+  </data>
   <data name="ErrorMerging" xml:space="preserve">
     <value>Merging failed</value>
   </data>

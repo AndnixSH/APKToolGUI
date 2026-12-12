@@ -9,23 +9,30 @@ namespace APKToolGUI.Utils
 {
     internal class FileUtils
     {
+        // Paths go through LongPathUtils.ToExtendedPath so files beyond MAX_PATH work even
+        // when Windows' LongPathsEnabled policy is off.
+
         public static void Move(string sourceFileName, string destFileName, bool overwrite = false)
         {
-            if (File.Exists(destFileName) && overwrite)
-                File.Delete(destFileName);
-            File.Move(sourceFileName, destFileName);
+            string source = LongPathUtils.ToExtendedPath(sourceFileName);
+            string dest = LongPathUtils.ToExtendedPath(destFileName);
+            if (File.Exists(dest) && overwrite)
+                File.Delete(dest);
+            File.Move(source, dest);
         }
 
         public static void Copy(string sourceFileName, string destFileName, bool overwrite = false)
         {
-            if (File.Exists(sourceFileName))
-                File.Copy(sourceFileName, destFileName, overwrite);
+            string source = LongPathUtils.ToExtendedPath(sourceFileName);
+            if (File.Exists(source))
+                File.Copy(source, LongPathUtils.ToExtendedPath(destFileName), overwrite);
         }
 
         public static void Delete(string sourceFileName)
         {
-            if (File.Exists(sourceFileName))
-                File.Delete(sourceFileName);
+            string source = LongPathUtils.ToExtendedPath(sourceFileName);
+            if (File.Exists(source))
+                File.Delete(source);
         }
     }
 }

@@ -156,20 +156,23 @@ namespace APKToolGUI
             if (!Settings.Default.Zipalign_CheckOnly)
             {
                 string tempFile = PathUtils.GetDirectoryNameWithoutExtension(output) + "_align_temp.apk";
+                // Extended paths so this works beyond MAX_PATH (zipalign.exe itself handles long paths)
+                string outputLong = LongPathUtils.ToExtendedPath(output);
+                string tempFileLong = LongPathUtils.ToExtendedPath(tempFile);
                 
                 try
                 {
                     // 1. Delete output file
-                    if (File.Exists(output))
+                    if (File.Exists(outputLong))
                     {
-                        File.Delete(output);
+                        File.Delete(outputLong);
                         Debug.WriteLine($"[Zipalign] Deleted existing output: {output}");
                     }
                     
                     // 2. Check temp file existence and move
-                    if (File.Exists(tempFile))
+                    if (File.Exists(tempFileLong))
                     {
-                        File.Move(tempFile, output);
+                        File.Move(tempFileLong, outputLong);
                         Debug.WriteLine($"[Zipalign] Moved temp file to output: {tempFile} -> {output}");
                     }
                     else
@@ -185,9 +188,9 @@ namespace APKToolGUI
                     // Attempt to cleanup temp file
                     try
                     {
-                        if (File.Exists(tempFile))
+                        if (File.Exists(tempFileLong))
                         {
-                            File.Delete(tempFile);
+                            File.Delete(tempFileLong);
                             Debug.WriteLine($"[Zipalign] Cleaned up temp file: {tempFile}");
                         }
                     }

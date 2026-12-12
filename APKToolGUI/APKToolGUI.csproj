@@ -72,6 +72,10 @@
     <ApplicationIcon>android-thin.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup>
+    <!-- Embeds longPathAware (and dpiAware) into the exe -->
+    <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <PropertyGroup>
     <TargetZone>LocalIntranet</TargetZone>
   </PropertyGroup>
   <PropertyGroup>
@@ -359,6 +363,7 @@
     </Compile>
     <Compile Include="Java\JavaUtils.cs" />
     <Compile Include="Utils\FileUtils.cs" />
+    <Compile Include="Utils\LongPathUtils.cs" />
     <Compile Include="Utils\PathUtils.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

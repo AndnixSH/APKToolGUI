@@ -12,41 +12,47 @@ namespace APKToolGUI.Utils
 {
     public static class DirectoryUtils
     {
+        // All paths go through LongPathUtils.ToExtendedPath so decompiled projects with paths
+        // longer than MAX_PATH work even when Windows' LongPathsEnabled policy is off.
+
         public static void Delete(string path)
         {
-            if (Directory.Exists(path))
-                Directory.Delete("\\\\?\\" + path, true);
+            if (String.IsNullOrEmpty(path))
+                return;
+            string longPath = LongPathUtils.ToExtendedPath(path);
+            if (Directory.Exists(longPath))
+                Directory.Delete(longPath, true);
         }
 
         public static void Copy(string source, string target)
         {
-            var sourcePath = source.TrimEnd('\\', ' ');
-            var targetPath = target.TrimEnd('\\', ' ');
+            var sourcePath = LongPathUtils.ToExtendedPath(source.TrimEnd('\\', ' '));
+            var targetPath = LongPathUtils.ToExtendedPath(target.TrimEnd('\\', ' '));
             var files = Directory.EnumerateFiles(sourcePath, "*", SearchOption.AllDirectories)
                                  .GroupBy(s => Path.GetDirectoryName(s));
             foreach (var folder in files)
             {
-                var targetFolder = folder.Key.Replace(sourcePath, targetPath);
+                var targetFolder = targetPath + folder.Key.Substring(sourcePath.Length);
 
                 //Debug.WriteLine("Create directory: " + folder);
                 Directory.CreateDirectory(targetFolder);
                 foreach (var file in folder)
                 {
                     var targetFile = Path.Combine(targetFolder, Path.GetFileName(file));
-                    File.Copy("\\\\?\\" + file, "\\\\?\\" + targetFile, true);
+                    File.Copy(file, targetFile, true);
                 }
             }
         }
 
         public static void Move(string source, string target)
         {
-            var sourcePath = source.TrimEnd('\\', ' ');
-            var targetPath = target.TrimEnd('\\', ' ');
+            var sourcePath = LongPathUtils.ToExtendedPath(source.TrimEnd('\\', ' '));
+            var targetPath = LongPathUtils.ToExtendedPath(target.TrimEnd('\\', ' '));
             var files = Directory.EnumerateFiles(sourcePath, "*", SearchOption.AllDirectories)
                                  .GroupBy(s => Path.GetDirectoryName(s));
             foreach (var folder in files)
             {
-                var targetFolder = folder.Key.Replace(sourcePath, targetPath);
+                var targetFolder = targetPath + folder.Key.Substring(sourcePath.Length);
 
                 //Debug.WriteLine("Create directory: " + folder);
                 Directory.CreateDirectory(targetFolder);
@@ -67,6 +73,7 @@ namespace APKToolGUI.Utils
             string extenstion = "*"
         )
         {
+            folderPath = LongPathUtils.ToExtendedPath(folderPath);
             if (Directory.Exists(folderPath))
             {
                 DirectoryInfo DR = new DirectoryInfo(folderPath);
@@ -93,6 +100,7 @@ namespace APKToolGUI.Utils
             string extenstion = "*"
         )
         {
+            folderPath = LongPathUtils.ToExtendedPath(folderPath);
             if (Directory.Exists(folderPath))
             {
                 DirectoryInfo DR = new DirectoryInfo(folderPath);
@@ -120,6 +128,7 @@ namespace APKToolGUI.Utils
             string extenstion = "*.*"
         )
         {
+            folderPath = LongPathUtils.ToExtendedPath(folderPath);
             if (Directory.Exists(folderPath))
             {
                 DirectoryInfo DR = new DirectoryInfo(folderPath);
@@ -147,6 +156,7 @@ namespace APKToolGUI.Utils
 
         public static void MoveTo(this FileInfo file, string destination, bool autoCreateDirectory)
         {
+            destination = LongPathUtils.ToExtendedPath(destination);
             if (autoCreateDirectory)
             {
                 var destinationDirectory = new DirectoryInfo(Path.GetDirectoryName(destination));
