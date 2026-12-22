@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -60,45 +60,45 @@
             : and then encoded with base64 encoding.
     -->
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
-    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
         <xsd:choice maxOccurs="unbounded">
           <xsd:element name="metadata">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
               </xsd:sequence>
-              <xsd:attribute name="name" use="required" type="xsd:string" />
-              <xsd:attribute name="type" type="xsd:string" />
-              <xsd:attribute name="mimetype" type="xsd:string" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="assembly">
             <xsd:complexType>
-              <xsd:attribute name="alias" type="xsd:string" />
-              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="data">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
-                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
-              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
-              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
-              <xsd:attribute ref="xml:space" />
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
             </xsd:complexType>
           </xsd:element>
           <xsd:element name="resheader">
             <xsd:complexType>
               <xsd:sequence>
-                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
               </xsd:sequence>
-              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
             </xsd:complexType>
           </xsd:element>
         </xsd:choice>
@@ -547,7 +547,7 @@
     <value>Не вдалося визначити версію APKEditor</value>
   </data>
   <data name="SetLanguageRestartApplication" xml:space="preserve">
-    <value />
+    <value/>
   </data>
   <data name="AboutVersion" xml:space="preserve">
     <value>Версія</value>
@@ -634,22 +634,22 @@
     <value>Об’єднати</value>
   </data>
   <data name="comApkOpenDir.Text" xml:space="preserve">
-    <value>Тека зібраного APK</value>
+    <value>Тека Зібраного APK</value>
   </data>
   <data name="decOutOpenDirBtn.Text" xml:space="preserve">
-    <value>Тека результатів декомпіляції</value>
+    <value>Тека Декомпіляції</value>
   </data>
   <data name="signApkOpenDirBtn.Text" xml:space="preserve">
-    <value>Тека підписаного APK</value>
+    <value>Тека Підписаного APK</value>
   </data>
   <data name="alignApkOpenDirBtn.Text" xml:space="preserve">
-    <value>Тека вирівняного APK</value>
+    <value>Тека Вирівняного APK</value>
   </data>
   <data name="decApkOpenDirBtn.Text" xml:space="preserve">
-    <value>Тека декомпільованого APK</value>
+    <value>Тека Декомпільованого APK</value>
   </data>
   <data name="compileOutputOpenDirBtn.Text" xml:space="preserve">
-    <value>Тека результатів компіляції</value>
+    <value>Тека Компіляції</value>
   </data>
   <data name="button_OpenMainActivity.Text" xml:space="preserve">
     <value>Smali головної активності</value>
@@ -700,7 +700,7 @@
     <value>Головна</value>
   </data>
   <data name="sigTxtBox.Text" xml:space="preserve">
-    <value></value>
+    <value/>
   </data>
   <data name="label5.Text" xml:space="preserve">
     <value>Підпис:</value>
@@ -724,7 +724,7 @@
     <value>Файл:</value>
   </data>
   <data name="localsTxtBox.Text" xml:space="preserve">
-    <value></value>
+    <value/>
   </data>
   <data name="selApkFileInfoBtn.Text" xml:space="preserve">
     <value>...</value>
@@ -733,7 +733,7 @@
     <value>Локалі: </value>
   </data>
   <data name="permTxtBox.Text" xml:space="preserve">
-    <value></value>
+    <value/>
   </data>
   <data name="apkComboLinkBtn.Text" xml:space="preserve">
     <value>ApkCombo</value>
@@ -778,7 +778,7 @@
     <value>Основне</value>
   </data>
   <data name="fullInfoTextBox.Text" xml:space="preserve">
-    <value></value>
+    <value/>
   </data>
   <data name="tabPageApkInfo.Text" xml:space="preserve">
     <value>Про APK</value>
@@ -1099,7 +1099,7 @@
     <value>Очистити журнал</value>
   </data>
   <data name="logTxtBox.Text" xml:space="preserve">
-    <value></value>
+    <value/>
   </data>
   <data name="newInsToolStripMenuItem.Text" xml:space="preserve">
     <value>Нове вікно</value>
