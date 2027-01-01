@@ -126,7 +126,7 @@ namespace APKToolGUI
 
         public int Install(string device, string inputApk)
         {
-            Regex regex = new Regex(@"^(\S+)\s+.*model:(\w+).*");
+            Regex regex = new Regex(@"^(.+?)\s+\w+\s+(?:\w+:\S*\s+)*model:(\w+)");
             Match mdevice = regex.Match(device);
 
             string setVendor = null, abi = null;
@@ -151,7 +151,7 @@ namespace APKToolGUI
                 }
             }
 
-            string args = String.Format($"{Keys.Serial} {mdevice.Groups[1].Value} install {setVendor} {abi} \"{inputApk}\"");
+            string args = String.Format($"{Keys.Serial} \"{mdevice.Groups[1].Value}\" install {setVendor} {abi} \"{inputApk}\"");
 
             Log.d("ADB: " + adbFileName + " " + args);
             Debug.WriteLine("Adb: " + args);
